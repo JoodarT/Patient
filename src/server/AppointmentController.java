@@ -20,12 +20,21 @@ public class AppointmentController {
     }
 
     public void showCalendar(HttpExchange exchange) {
+        java.time.LocalDate now = java.time.LocalDate.now();
+        int currentDay = now.getDayOfMonth();
+        int totalDays = now.lengthOfMonth();
+
+        java.time.LocalDate firstDayOfMonth = now.withDayOfMonth(1);
+        int dayOfWeekValue = firstDayOfMonth.getDayOfWeek().getValue();
+        int leadingEmptyDays = dayOfWeekValue - 1;
+
         Map<String, Object> data = new HashMap<>();
-        data.put("currentDay", 4);
-        data.put("totalDays", 31);
+        data.put("currentDay", currentDay);
+        data.put("totalDays", totalDays);
+        data.put("leadingEmptyDays", leadingEmptyDays);
 
         Map<String, List<Patient>> dailyAppointments = new HashMap<>();
-        for (int day = 1; day <= 31; day++) {
+        for (int day = 1; day <= totalDays; day++) {
             dailyAppointments.put(String.valueOf(day), repository.findByDay(day));
         }
         data.put("dailyAppointments", dailyAppointments);
