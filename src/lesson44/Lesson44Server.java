@@ -45,6 +45,7 @@ public class Lesson44Server extends BasicServer {
 
     private void registerRoutes() {
         registerGet("/calendar", controller::showCalendar);
+        registerGet("/day", controller::showDayDetails);
     }
 
     public void renderTemplate(HttpExchange exchange, String templateFile, Map<String, Object> data) {

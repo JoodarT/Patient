@@ -5,6 +5,7 @@ import model.Patient;
 import repository.AppointmentRepository;
 import lesson44.Lesson44Server;
 
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,5 +31,30 @@ public class AppointmentController {
         data.put("dailyAppointments", dailyAppointments);
 
         server.renderTemplate(exchange, "calendar.ftl", data);
+    }
+
+    public void showDayDetails(HttpExchange exchange) {
+        URI uri = exchange.getRequestURI();
+        String query = uri.getQuery();
+        int day = 4;
+
+        if (query != null && query.contains("date=")) {
+            try {
+
+
+                String dayStr = query.split("date=")[1].split("&")[0];
+                day = Integer.parseInt(dayStr);
+            } catch (Exception e) {
+                day = 4;
+            }
+        }
+
+        List<Patient> patients = repository.findByDay(day);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("day", day);
+        data.put("patients", patients);
+
+        server.renderTemplate(exchange, "day-details.ftl", data);
     }
 }
