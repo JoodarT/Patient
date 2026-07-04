@@ -66,6 +66,13 @@
                                 <button type="submit" class="btn-delete">Удалить</button>
                             </form>
                         </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <a href="/move?id=${p.id}" style="background-color: #2196f3; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 12px;">Перенести</a>
+
+
+                            </div>
+                        </td>
                     </tr>
                 </#list>
             </tbody>

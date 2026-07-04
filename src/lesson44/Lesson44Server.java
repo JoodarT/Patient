@@ -8,7 +8,8 @@ import repository.AppointmentRepository;
 import server.BasicServer;
 import server.ContentType;
 import server.ResponseCodes;
-import server.AppointmentController;
+import server.CalendarController;
+import server.BookingController;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -18,13 +19,15 @@ import java.util.Map;
 
 public class Lesson44Server extends BasicServer {
     private final Configuration freemarker;
-    private final AppointmentController controller;
+    private final CalendarController calendarController;
+    private final BookingController bookingController;
 
     public Lesson44Server(String host, int port) throws IOException {
         super(host, port);
         this.freemarker = initFreeMarker();
         AppointmentRepository repository = new AppointmentRepository();
-        this.controller = new AppointmentController(repository, this);
+        this.calendarController = new CalendarController(repository, this);
+        this.bookingController = new BookingController(repository, this);
         registerRoutes();
     }
 
@@ -44,11 +47,14 @@ public class Lesson44Server extends BasicServer {
     }
 
     private void registerRoutes() {
-        registerGet("/calendar", controller::showCalendar);
-        registerGet("/day", controller::showDayDetails);
-        getRoutes().put("POST /delete", controller::deleteAppointment);
+        registerGet("/calendar", calendarController::showCalendar);
+        registerGet("/day", calendarController::showDayDetails);
+        registerGet("/book", bookingController::showBookForm);
+        registerGet("/move", bookingController::showMoveForm);
+        getRoutes().put("POST /delete", bookingController::deleteAppointment);
+        getRoutes().put("POST /book", bookingController::createAppointment);
+        getRoutes().put("POST /move", bookingController::postMoveAppointment);
     }
-
     public void renderTemplate(HttpExchange exchange, String templateFile, Map<String, Object> data) {
         try {
             Template template = freemarker.getTemplate(templateFile);
