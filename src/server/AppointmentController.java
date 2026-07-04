@@ -1,0 +1,34 @@
+package server;
+
+import com.sun.net.httpserver.HttpExchange;
+import model.Patient;
+import repository.AppointmentRepository;
+import lesson44.Lesson44Server;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class AppointmentController {
+    private final AppointmentRepository repository;
+    private final Lesson44Server server;
+
+    public AppointmentController(AppointmentRepository repository, Lesson44Server server) {
+        this.repository = repository;
+        this.server = server;
+    }
+
+    public void showCalendar(HttpExchange exchange) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("currentDay", 4);
+        data.put("totalDays", 31);
+
+        Map<String, List<Patient>> dailyAppointments = new HashMap<>();
+        for (int day = 1; day <= 31; day++) {
+            dailyAppointments.put(String.valueOf(day), repository.findByDay(day));
+        }
+        data.put("dailyAppointments", dailyAppointments);
+
+        server.renderTemplate(exchange, "calendar.ftl", data);
+    }
+}
