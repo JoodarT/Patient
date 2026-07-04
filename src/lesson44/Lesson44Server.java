@@ -9,7 +9,9 @@ import server.BasicServer;
 import server.ContentType;
 import server.ResponseCodes;
 import server.CalendarController;
-import server.BookingController;
+import server.CreateAppointmentController;
+import server.MoveAppointmentController;
+import server.DeleteAppointmentController;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -20,14 +22,20 @@ import java.util.Map;
 public class Lesson44Server extends BasicServer {
     private final Configuration freemarker;
     private final CalendarController calendarController;
-    private final BookingController bookingController;
+    private final CreateAppointmentController createAppointmentController;
+    private final MoveAppointmentController moveAppointmentController;
+    private final DeleteAppointmentController deleteAppointmentController;
 
     public Lesson44Server(String host, int port) throws IOException {
         super(host, port);
         this.freemarker = initFreeMarker();
         AppointmentRepository repository = new AppointmentRepository();
+
         this.calendarController = new CalendarController(repository, this);
-        this.bookingController = new BookingController(repository, this);
+        this.createAppointmentController = new CreateAppointmentController(repository, this);
+        this.moveAppointmentController = new MoveAppointmentController(repository, this);
+        this.deleteAppointmentController = new DeleteAppointmentController(repository, this);
+
         registerRoutes();
     }
 
@@ -49,12 +57,16 @@ public class Lesson44Server extends BasicServer {
     private void registerRoutes() {
         registerGet("/calendar", calendarController::showCalendar);
         registerGet("/day", calendarController::showDayDetails);
-        registerGet("/book", bookingController::showBookForm);
-        registerGet("/move", bookingController::showMoveForm);
-        getRoutes().put("POST /delete", bookingController::deleteAppointment);
-        getRoutes().put("POST /book", bookingController::createAppointment);
-        getRoutes().put("POST /move", bookingController::postMoveAppointment);
+
+        registerGet("/book", createAppointmentController::showBookForm);
+        getRoutes().put("POST /book", createAppointmentController::createAppointment);
+
+        registerGet("/move", moveAppointmentController::showMoveForm);
+        getRoutes().put("POST /move", moveAppointmentController::postMoveAppointment);
+
+        getRoutes().put("POST /delete", deleteAppointmentController::deleteAppointment);
     }
+
     public void renderTemplate(HttpExchange exchange, String templateFile, Map<String, Object> data) {
         try {
             Template template = freemarker.getTemplate(templateFile);
